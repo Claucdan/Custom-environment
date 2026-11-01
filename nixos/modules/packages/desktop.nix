@@ -20,6 +20,7 @@
     mako
     nautilus
     obs-studio
+    obsidian
     pavucontrol
     playerctl
     qbittorrent
