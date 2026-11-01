@@ -30,6 +30,18 @@ map('n', '[l', function() vim.diagnostic.jump({ count = -1 }) end,
   { noremap = true, silent = true, desc = 'Go to prev diagnostic' })
 map('n', ']l', function() vim.diagnostic.jump({ count = 1 }) end,
   { noremap = true, silent = true, desc = 'Go to next diagnostic' })
+map("n", "]e", function()
+  vim.diagnostic.jump({
+    count = 1,
+    severity = vim.diagnostic.severity.ERROR,
+  })
+end, { desc = "Next LSP error" })
+map("n", "[e", function()
+  vim.diagnostic.jump({
+    count = -1,
+    severity = vim.diagnostic.severity.ERROR,
+  })
+end, { desc = "Previous LSP error" })
 map('n', '<leader>lt', vim.diagnostic.setloclist,
   { noremap = true, silent = true, desc = 'Toggle diagnostics list' })
 map("n", "<leader>ls", vim.diagnostic.setloclist, { desc = "LSP diagnostic loclist" })
