@@ -69,6 +69,8 @@ hl.env("HYPRCURSOR_SIZE", "24")
 ---- LOOK AND FEEL ----
 -----------------------
 
+local workspaceSlideSpeed = 3
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
   general = {
@@ -142,9 +144,30 @@ hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQu
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-hl.animation({ leaf = "workspaces", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesIn", enabled = true, speed = 1.21, bezier = "almostLinear", style = "fade" })
-hl.animation({ leaf = "workspacesOut", enabled = true, speed = 1.94, bezier = "almostLinear", style = "fade" })
+hl.animation({
+  leaf = "workspaces",
+  enabled = true,
+  speed = workspaceSlideSpeed,
+  bezier = "easeInOutCubic",
+  style =
+  "slide"
+})
+hl.animation({
+  leaf = "workspacesIn",
+  enabled = true,
+  speed = workspaceSlideSpeed,
+  bezier = "easeInOutCubic",
+  style =
+  "slide"
+})
+hl.animation({
+  leaf = "workspacesOut",
+  enabled = true,
+  speed = workspaceSlideSpeed,
+  bezier = "easeInOutCubic",
+  style =
+  "slide"
+})
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- Keep all regular workspaces on the primary monitor. Hyprland requires each
