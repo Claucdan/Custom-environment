@@ -26,6 +26,7 @@
     qbittorrent
     slurp
     waybar
+    wayvnc
     wl-clipboard
     wofi
   ];

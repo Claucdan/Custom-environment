@@ -112,11 +112,42 @@ updating `flake.lock`.
 
 ## Hyprland desktop
 
-The active configuration is `hypr/hyprland.lua`, which loads `monitors.lua`.
+The active configuration is `hypr/hyprland.lua`, which loads `monitors.lua`
+and `tablet.lua`.
 The neighboring `monitors.conf` and `workspaces.conf` are not loaded by it.
 Workspaces 1–10 belong to `DP-3`; `HDMI-A-2` has a dedicated named workspace.
 Monitor modes and positions live in `monitors.lua`, and wallpaper assignments
 live in `hypr/hyprpaper.conf`.
+
+### Samsung Tab S10 Lite over USB
+
+`TAB-S10` is an optional virtual monitor with a dedicated `tablet` workspace
+defined in `hypr/tablet.lua`. Its resolution, scale and position are managed
+by nwg-displays in `hypr/monitors.lua`, alongside the physical monitors.
+Run the helper script before opening nwg-displays so the tablet output is
+available for configuration. The virtual monitor is created only while
+the helper script is running.
+
+1. Apply the NixOS configuration to install `android-tools` and WayVNC:
+   `sudo nixos-rebuild switch --flake .#nixos`.
+2. Enable Developer options on the tablet (tap Build number seven times in
+   Settings → About tablet → Software information), then enable USB debugging.
+3. Connect a USB data cable and approve the computer's debugging key on the tablet.
+   `adb devices` should show one USB device with status `device`.
+4. Install [AVNC](https://github.com/gujjwal00/avnc) on the tablet.
+5. In a terminal inside Hyprland, run `hyprctl reload`, then run
+   `bash hypr/scripts/tablet-monitor.sh` from the repository root.
+6. In AVNC, connect to host `127.0.0.1`, port `5901`, without a password.
+   Use landscape orientation and fullscreen for the intended layout.
+
+The script uses `adb reverse` to carry VNC over USB. WayVNC listens on the PC's
+loopback address; no firewall changes or Wi-Fi connection are needed. Move a
+window onto the tablet by dragging it across the adjoining edge in your layout.
+Keep the script's terminal open; Ctrl+C stops WayVNC, removes the USB forwarding,
+and removes the virtual monitor. Disconnecting the cable alone does not stop
+the script. Physical monitor settings and workspaces 1–10 are preserved.
+
+### Desktop startup and shortcuts
 
 Hyprland starts Hyprpaper, Waybar, and the Home Manager `udiskie` service.
 Udiskie automatically mounts removable media without a tray icon.

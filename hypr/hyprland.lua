@@ -23,6 +23,7 @@ local primaryMonitor   = "DP-3"
 local secondaryMonitor = "HDMI-A-2"
 
 require("monitors")
+require("tablet")
 
 ---------------------
 ---- MY PROGRAMS ----
