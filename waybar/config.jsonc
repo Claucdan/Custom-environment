@@ -25,7 +25,7 @@
         "all-outputs": false,
         "active-only": false,
         "on-click": "activate",
-        "sort-by-number": true,
+        "sort-by": "id",
         "ignore-workspaces": ["^special:.*", "^secondary$"]
     },
     "wlr/taskbar": {

@@ -71,6 +71,14 @@ hl.env("HYPRCURSOR_SIZE", "24")
 
 local workspaceSlideSpeed = 3
 
+hl.curve("smoothGlide", {
+  type = "bezier",
+  points = {
+    { 0.22, 0.61 },
+    { 0.36, 1.0 }
+  }
+})
+
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
   general = {
@@ -144,43 +152,17 @@ hl.animation({ leaf = "layersIn", enabled = true, speed = 4, bezier = "easeOutQu
 hl.animation({ leaf = "layersOut", enabled = true, speed = 1.5, bezier = "linear", style = "fade" })
 hl.animation({ leaf = "fadeLayersIn", enabled = true, speed = 1.79, bezier = "almostLinear" })
 hl.animation({ leaf = "fadeLayersOut", enabled = true, speed = 1.39, bezier = "almostLinear" })
-hl.animation({
-  leaf = "workspaces",
-  enabled = true,
-  speed = workspaceSlideSpeed,
-  bezier = "easeInOutCubic",
-  style =
-  "slide"
-})
-hl.animation({
-  leaf = "workspacesIn",
-  enabled = true,
-  speed = workspaceSlideSpeed,
-  bezier = "easeInOutCubic",
-  style =
-  "slide"
-})
-hl.animation({
-  leaf = "workspacesOut",
-  enabled = true,
-  speed = workspaceSlideSpeed,
-  bezier = "easeInOutCubic",
-  style =
-  "slide"
-})
+hl.animation({ leaf = "workspaces", enabled = true, speed = workspaceSlideSpeed, bezier = "smoothGlide", style = "slide" })
 hl.animation({ leaf = "zoomFactor", enabled = true, speed = 7, bezier = "quick" })
 
 -- Keep all regular workspaces on the primary monitor. Hyprland requires each
 -- enabled monitor to have an active workspace, so the secondary monitor gets
--- one dedicated named workspace instead of sharing workspaces 1-10.
-for i = 1, 10 do
-  hl.workspace_rule({
-    workspace = tostring(i),
-    monitor = primaryMonitor,
-    persistent = true,
-    default = i == 1,
-  })
-end
+-- a dedicated named workspace.
+hl.workspace_rule({
+  workspace = "1",
+  monitor = primaryMonitor,
+  default = true,
+})
 
 hl.workspace_rule({
   workspace = "name:secondary",
@@ -188,6 +170,8 @@ hl.workspace_rule({
   persistent = true,
   default = true,
 })
+
+local workspaces = require("dynamic-workspaces")(primaryMonitor)
 
 -- Ref https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 -- "Smart gaps" / "No gaps when only"
@@ -266,6 +250,7 @@ hl.config({
   },
 })
 
+hl.config({ gestures = { workspace_swipe_create_new = false } })
 hl.gesture({
   fingers = 3,
   direction = "horizontal",
@@ -286,18 +271,6 @@ hl.device({
 
 local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
-local function focusPrimaryWorkspace(offset)
-  local workspace = hl.get_active_workspace(primaryMonitor)
-  local current = workspace and workspace.id or 1
-
-  if current < 1 or current > 10 then
-    current = 1
-  end
-
-  local target = ((current - 1 + offset) % 10) + 1
-  hl.dispatch(hl.dsp.focus({ workspace = target }))
-end
-
 -- Example binds, see https://wiki.hypr.land/Configuring/Basics/Binds/ for more
 hl.bind(mainMod .. " + T", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + R", hl.dsp.exec_cmd(appsmenu))
@@ -317,25 +290,24 @@ hl.bind(mainMod .. " + right", hl.dsp.focus({ direction = "right" }))
 hl.bind(mainMod .. " + up", hl.dsp.focus({ direction = "up" }))
 hl.bind(mainMod .. " + down", hl.dsp.focus({ direction = "down" }))
 
--- Cycle workspaces 1-10 on the primary monitor, with wraparound.
-hl.bind("ALT + H", function() focusPrimaryWorkspace(-1) end)
-hl.bind("ALT + L", function() focusPrimaryWorkspace(1) end)
+-- Step through workspaces on the primary monitor.
+hl.bind("ALT + H", function() workspaces.step(-1) end)
+hl.bind("ALT + L", function() workspaces.step(1) end)
 
--- Switch workspaces with mainMod + [0-9]
--- Move active window to a workspace with mainMod + SHIFT + [0-9]
+-- Select a visible workspace number, or move the active window to it.
 for i = 1, 10 do
   local key = i % 10 -- 10 maps to key 0
-  hl.bind(mainMod .. " + " .. key, hl.dsp.focus({ workspace = i }))
-  hl.bind(mainMod .. " + SHIFT + " .. key, hl.dsp.window.move({ workspace = i }))
+  hl.bind(mainMod .. " + " .. key, function() workspaces.select(i) end)
+  hl.bind(mainMod .. " + SHIFT + " .. key, function() workspaces.select(i, true) end)
 end
 
 -- Example special workspace (scratchpad)
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + ALT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
--- Scroll through existing workspaces with mainMod + scroll
-hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
-hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
+-- Scroll through the same list with mainMod + scroll.
+hl.bind(mainMod .. " + mouse_down", function() workspaces.step(1) end)
+hl.bind(mainMod .. " + mouse_up", function() workspaces.step(-1) end)
 
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(mainMod .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
