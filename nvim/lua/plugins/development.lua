@@ -81,12 +81,14 @@ return {
     end,
     config = function(_, opts)
       require("nvim-treesitter").setup(opts)
+      require("nvim-treesitter").install({ "haskell" })
 
       vim.api.nvim_create_autocmd("FileType", {
         pattern = {
           "c",
           "cpp",
           "go",
+          "haskell",
           "lua",
           "python",
           "javascript",

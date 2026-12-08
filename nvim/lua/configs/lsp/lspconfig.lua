@@ -77,17 +77,13 @@ vim.lsp.config('lua_ls', {
   }
 })
 
--- Haskel
-vim.lsp.config('haskel_server', {
-  cmd = {
-    "haskell-language-server-9.10.3",
-  },
-  filetypes = { "hs", "lhs" },
-  root_markers = { '.git' },
+-- Haskell: wrapper выбирает HLS под версию GHC проекта.
+vim.lsp.config('hls', {
+  cmd = { "haskell-language-server-wrapper", "--lsp" },
+  filetypes = { "haskell", "lhaskell" },
 })
 
-
-vim.lsp.enable({ 'clangd', 'lua_ls', 'bashls', 'cmake', 'nil_ls' })
+vim.lsp.enable({ 'clangd', 'lua_ls', 'bashls', 'cmake', 'nil_ls', 'hls' })
 
 vim.diagnostic.config({
   virtual_text = false,
