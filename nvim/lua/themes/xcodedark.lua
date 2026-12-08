@@ -57,8 +57,8 @@ M.setup = function(args)
     color = vim.tbl_deep_extend("force", color, c)
   end
 
-  if vim.fn.has("nvim-0.13") == 0 then
-    vim.cmd("echohl WarningMsg | echo 'nvim >= 0.13 required' | echohl None")
+  if vim.fn.has("nvim-0.11") == 0 then
+    vim.cmd("echohl WarningMsg | echo 'nvim >= 0.11 required' | echohl None")
   end
 
   vim.g.colors_name = "xcodedark"
