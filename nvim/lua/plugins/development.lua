@@ -75,50 +75,9 @@ return {
     "nvim-treesitter/nvim-treesitter",
     branch = "main",
     lazy = false,
-    build = ":TSUpdate",
-    opts = function()
-      return require("configs.treesitter")
-    end,
-    config = function(_, opts)
-      require("nvim-treesitter").setup(opts)
-      require("nvim-treesitter").install({ "haskell" })
-
-      vim.api.nvim_create_autocmd("FileType", {
-        pattern = {
-          "c",
-          "cpp",
-          "go",
-          "haskell",
-          "lua",
-          "python",
-          "javascript",
-          "typescript",
-          "tsx",
-          "json",
-          "jsonc",
-          "vim",
-          "vimdoc",
-          "query",
-          "markdown",
-          "markdown_inline",
-          "nix",
-          "html",
-          "xml",
-          "yaml",
-          "toml",
-          "sql",
-          "php",
-          "make",
-          "cmake",
-          "diff",
-          "gitcommit",
-          "gitignore",
-          "tla",
-        },
-        callback = function(args)
-          pcall(vim.treesitter.start, args.buf)
-        end,
-      })
+    build = ":lua require('configs.treesitter').update()",
+    config = function()
+      require("configs.treesitter").setup()
     end,
   },
   -- Logs

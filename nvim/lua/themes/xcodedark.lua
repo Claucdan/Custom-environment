@@ -341,6 +341,8 @@ M.configure_highlights = function()
   hi(0, "@string.special.path.nix",{ fg = color.green })
   hi(0, "@string.special.url.nix", { fg = color.blue })
 
+  hi(0, "@property.yaml",          { fg = color.light_blue })
+
   -- Haskell: отдельные цвета для типов, конструкторов, функций и аргументов.
   hi(0, "@type.haskell",               { fg = color.teal })
   hi(0, "@constructor.haskell",        { fg = color.light_blue })
