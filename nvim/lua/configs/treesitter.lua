@@ -70,6 +70,8 @@ end
 
 function M.setup()
   local treesitter = require("nvim-treesitter")
+  vim.treesitter.language.register("bash", "env")
+
   local pending = {}
   vim.api.nvim_create_autocmd("FileType", {
     group = vim.api.nvim_create_augroup("TreesitterHighlight", { clear = true }),
